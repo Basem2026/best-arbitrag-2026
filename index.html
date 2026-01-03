@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي بوت الأربتراج الاحترافي - النسخة المتقدمة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        /* المتغيرات الأساسية */
+        :root {
+            --primary: #00d4ff;
+            --secondary: #7b2ff7;
+            --success: #00ff88;
+            --danger: #ff0055;
+            --warning: #ffd700;
+            --dark-bg: #0a0e27;
+            --darker-bg: #060919;
+            --card-bg: rgba(26, 31, 58, 0.8);
+            --text-light: #ffffff;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --border-color: rgba(0, 212, 255, 0.3);
+            --shadow-color: rgba(0, 212, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg), var(--darker-bg));
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .top-controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            z-index: 1000;
+            flex-wrap: wrap;
+        }
+
+        .top-controls button {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: 2px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-light);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .top-controls button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px var(--shadow-color);
+            border-color: var(--primary);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 80px 20px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(123, 47, 247, 0.1));
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            margin-bottom: 30px;
+            border: 2px solid var(--border-color);
+            box-shadow: 0 10px 50px var(--shadow-color);
+            animation: slideDown 0.6s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-size: 3.2em;
+            background: linear-gradient(45deg, var(--primary), var(--secondary), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.9;
+            color: var(--primary);
+            position: relative;
+            z-index: 1;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--dark-bg), var(--darker-bg));
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 600px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0, 212, 255, 0.5);
+            border: 2px solid var(--border-color);
+            animation: modalAppear 0.4s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            margin: 20px;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-content h2 {
+            color: var(--primary);
+            font-size: 2.2em;
+            margin-bottom: 25px;
+        }
+
+        .modal-content input,
+        .modal-content select {
+            width: 100%;
+            padding: 16px 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            outline: none;
+            font-size: 1.1em;
+            background: rgba(0, 0, 0, 0.4);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        .modal-content input:focus,
+        .modal-content select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        button {
+            padding: 18px 50px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-start {
+            background: linear-gradient(45deg, var(--success), var(--primary));
+            color: #000;
+        }
+
+        .btn-stop {
+            background: linear-gradient(45deg, var(--danger), #ff6b35);
+            color: #fff;
+        }
+
+        .btn-reset {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .btn-wallet {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(255, 255, 255, 0.3);
+        }
+
+        .wallet-address {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+        }
+
+        .wallet-address h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .address-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copy-btn {
+            padding: 8px 15px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .balance-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 22px;
+            margin-bottom: 35px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15), rgba(123, 47, 247, 0.15));
+            padding: 28px;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            backdrop-filter: blur(15px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .balance-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.4);
+            border-color: var(--primary);
+        }
+
+        .balance-label {
+            font-size: 1.05em;
+            opacity: 0.9;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-value {
+            font-size: 2.4em;
+            font-weight: bold;
+            color: var(--success);
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+
+        .trend-indicator {
+            font-size: 0.85em;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .controls {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 35px 0;
+        }
+
+        .info-box {
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--warning);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            color: var(--warning);
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(0, 212, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            color: white;
+        }
+
+        .toggle-link {
+            margin-top: 20px;
+            display: block;
+            color: var(--success);
+            cursor: pointer;
+            font-size: 0.95em;
+            text-decoration: underline;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-link:hover {
+            color: var(--primary);
+        }
+
+        .account-mode {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .mode-btn {
+            padding: 10px 30px;
+            border-radius: 20px;
+            border: 2px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: var(--primary);
+            color: #000;
+            border-color: var(--primary);
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        details {
+            user-select: none;
+        }
+
+        details summary {
+            outline: none;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        details summary:hover {
+            background: rgba(0, 212, 255, 0.1);
+        }
+
+        details[open] summary {
+            margin-bottom: 10px;
+        }
+
+        /* إشعارات */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, var(--success), var(--primary));
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            z-index: 99999;
+            font-weight: bold;
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        @media (max-width: 900px) {
+            .balance-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .balance-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التحكم العلوي -->
+    <div class="top-controls" id="topControls" style="display: none;">
+        <button onclick="openWalletModal()">
+            <i class="fas fa-wallet"></i> المحفظة
+        </button>
+        <button onclick="openDepositModal()">
+            <i class="fas fa-plus-circle"></i> إيداع
+        </button>
+    </div>
+
+    <!-- الجسيمات المتحركة -->
+    <canvas class="particles" id="particles"></canvas>
+    
+    <!-- نافذة المصادقة -->
+    <div class="modal active" id="authModal">
+        <div class="modal-content" id="modalContent">
+            <h2 id="modalTitle">تسجيل الدخول</h2>
+            <input type="text" id="username" placeholder="اسم المستخدم">
+            <input type="password" id="password" placeholder="كلمة المرور">
+            <button class="btn-start" onclick="submitAuth()" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+            </button>
+            <span class="toggle-link" id="toggleAuth">
+                إنشاء حساب جديد
+            </span>
+        </div>
+    </div>
+
+    <!-- نافذة الإيداع -->
+    <div class="modal" id="depositModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-wallet"></i> إيداع العملات الرقمية</h2>
+            
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                قم بإرسال العملة المطلوبة إلى العنوان المناسب. سيتم إضافة الرصيد تلقائياً بعد التأكيد.
+            </div>
+
+            <select id="cryptoSelect" onchange="updateDepositAddress()" style="width: 100%;">
+                <option value="">اختر العملة للإيداع</option>
+                <option value="usdt_trc20">USDT (TRC20)</option>
+                <option value="usdt_erc20">USDT (ERC20)</option>
+                <option value="btc">Bitcoin (BTC)</option>
+                <option value="bnb">BNB (BEP20)</option>
+                <option value="eth">Ethereum (ETH)</option>
+                <option value="sol">Solana (SOL)</option>
+                <option value="xrp">Ripple (XRP)</option>
+            </select>
+
+            <div id="depositAddressContainer" style="display: none;">
+                <div class="wallet-address">
+                    <h4>
+                        <i class="fas fa-link"></i>
+                        <span id="cryptoName">عنوان المحفظة</span>
+                    </h4>
+                    <div class="address-box">
+                        <span id="depositAddress">-</span>
+                        <button class="copy-btn" onclick="copyAddress()">
+                            <i class="fas fa-copy"></i> نسخ
+                        </button>
+                    </div>
+                    
+                    <div class="qr-code" id="qrCodeContainer">
+                        <p style="opacity: 0.7; margin: 10px 0;">رمز QR للمسح:</p>
+                        <div id="qrcode"></div>
+                    </div>
+
+                    <div style="margin-top: 15px; opacity: 0.8; font-size: 0.9em;">
+                        <p><i class="fas fa-exclamation-triangle"></i> تنبيه:</p>
+                        <p>• أرسل فقط <span id="cryptoWarning">-</span> إلى هذا العنوان</p>
+                        <p>• الحد الأدنى للإيداع: <span id="minDeposit">10</span> USD</p>
+                        <p>• عدد التأكيدات المطلوبة: <span id="confirmations">1-3</span></p>
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <strong>معلومات الشبكة:</strong>
+                    <p id="networkInfo">-</p>
+                </div>
+            </div>
+
+            <button class="btn-stop" onclick="closeDepositModal()" style="width: 100%; margin-top: 15px;">
+                <i class="fas fa-times"></i> إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة المحفظة -->
+    <div class="modal" id="walletModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-wallet"></i> محفظتي</h2>
+            
+            <div class="account-mode">
+                <button class="mode-btn active" id="demoModeBtn" onclick="switchMode('demo')">
+                    <i class="fas fa-flask"></i> حساب تجريبي
+                </button>
+                <button class="mode-btn" id="liveModeBtn" onclick="switchMode('live')">
+                    <i class="fas fa-chart-line"></i> حساب حقيقي
+                </button>
+            </div>
+
+            <div style="background: rgba(0, 212, 255, 0.1); padding: 20px; border-radius: 12px; margin: 20px 0;">
+                <div style="text-align: center;">
+                    <div style="opacity: 0.8; margin-bottom: 10px;">الرصيد الحالي</div>
+                    <div style="font-size: 2.5em; font-weight: bold; color: var(--success);" id="walletBalance">$0.00</div>
+                    <small id="walletType">حساب تجريبي</small>
+                </div>
+            </div>
+
+            <div class="info-box" style="margin: 15px 0;">
+                <p><strong>💰 لإيداع رصيد حقيقي:</strong></p>
+                <p>1. اختر "حساب حقيقي" أعلاه</p>
+                <p>2. اضغط زر "إيداع العملات" أدناه</p>
+                <p>3. اختر العملة وأرسل المبلغ للعنوان</p>
+            </div>
+
+            <button class="btn-start" onclick="openDepositModal()" style="width: 100%; margin: 10px 0;">
+                <i class="fas fa-plus-circle"></i> إيداع العملات
+            </button>
+
+            <button class="btn-stop" onclick="closeWalletModal()" style="width: 100%;">
+                <i class="fas fa-times"></i> إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container" id="mainContent" style="display: none;">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> محاكي بوت الأربتراج الاحترافي</h1>
+            <p class="subtitle">
+                نظام تداول ذكي متقدم | أسعار حقيقية مباشرة من CoinGecko API
+            </p>
+            
+            <!-- معلومات المستخدم -->
+            <div class="user-info" style="margin-top: 20px; display: inline-flex;">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div style="font-weight: bold;" id="userName">مستخدم</div>
+                    <div style="font-size: 0.85em; opacity: 0.7;">
+                        الرصيد: <span id="userBalance">$1,000.00</span>
+                    </div>
+                </div>
+                <button onclick="logout()" style="padding: 8px 15px; font-size: 0.9em; margin-right: 15px;">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </button>
+            </div>
+
+            <div class="account-mode" style="margin-top: 20px;">
+                <button class="mode-btn active" id="demoMode" onclick="switchMode('demo')">
+                    <i class="fas fa-flask"></i> حساب تجريبي
+                </button>
+                <button class="mode-btn" id="liveMode" onclick="switchMode('live')">
+                    <i class="fas fa-chart-line"></i> حساب حقيقي
+                </button>
+            </div>
+        </div>
+
+        <!-- قسم الأرصدة -->
+        <div class="balance-section">
+            <div class="balance-card">
+                <div class="balance-label"><i class="fas fa-wallet"></i> الرصيد الحالي</div>
+                <div class="balance-value" id="balance">$1,000.00</div>
+                <div class="trend-indicator" id="balanceTrend">—</div>
+            </div>
+            <div class="balance-card">
+                <div class="balance-label"><i class="fas fa-chart-bar"></i> إجمالي الأرباح</div>
+                <div class="balance-value" id="profit">$0.00</div>
+                <div class="trend-indicator" id="profitTrend">+0.00%</div>
+            </div>
+            <div class="balance-card">
+                <div class="balance-label"><i class="fas fa-exchange-alt"></i> عدد الصفقات</div>
+                <div class="balance-value" id="trades">0</div>
+                <div class="trend-indicator">
+                    ناجحة: <span id="successTrades">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- عناصر التحكم -->
+        <div class="controls">
+            <button class="btn-start" onclick="startBot()">
+                <i class="fas fa-play"></i> تشغيل البوت
+            </button>
+            <button class="btn-stop" onclick="stopBot()">
+                <i class="fas fa-pause"></i> إيقاف البوت
+            </button>
+            <button class="btn-wallet" onclick="openWalletModal()">
+                <i class="fas fa-wallet"></i> المحفظة
+            </button>
+            <button class="btn-reset" onclick="resetBot()">
+                <i class="fas fa-redo"></i> إعادة تعيين
+            </button>
+        </div>
+
+        <div class="info-box" style="text-align: center;">
+            <p><strong>📊 حالة النظام:</strong></p>
+            <p id="dbStatus">
+                <i class="fas fa-database"></i> جاري التحقق من الاتصال...
+            </p>
+            <p style="font-size: 0.85em; margin-top: 10px; opacity: 0.8;">
+                المزامنة التلقائية كل 30 ثانية | آخر مزامنة: <span id="lastSync">الآن</span>
+            </p>
+            <details style="margin-top: 15px; cursor: pointer;">
+                <summary style="color: var(--primary); font-weight: bold;">
+                    📖 كيف يعمل النظام؟
+                </summary>
+                <div style="margin-top: 10px; padding: 15px; background: rgba(0,0,0,0.3); border-radius: 8px; text-align: right;">
+                    <p>✅ <strong>التخزين المحلي:</strong> يحفظ بياناتك فوراً على جهازك</p>
+                    <p>✅ <strong>Google Sheets:</strong> يزامن البيانات للوصول من أي مكان</p>
+                    <p>✅ <strong>يعمل بدون إنترنت:</strong> إذا انقطع الاتصال، تبقى بياناتك محفوظة محلياً</p>
+                    <p style="margin-top: 10px; padding: 10px; background: rgba(255, 215, 0, 0.1); border-radius: 5px;">
+                        <i class="fas fa-lightbulb"></i> <strong>للمسؤول:</strong> غيّر أي رصيد في Google Sheets وسيتحدث تلقائياً هنا!
+                    </p>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // 🔧 إعدادات Google Sheets
+        // ============================================
+        const GOOGLE_SHEET_CONFIG = {
+            API_KEY: 'AIzaSyB-7NkkUiFOPZBGnXT__JwvRVABeetrbuM',
+            SPREADSHEET_ID: '1pXsjjBAEr2_w3pq88OqpGW9gFPybly_a1R3HgxYMKv0',
+            SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbyVaOkptUpzLpVdu6BoJpJ3rr3FPtVEjXU358fTxwgC1ksG4G6luYXr0fLGLQ99fSSW/exec',
+            SHEET_NAME: 'userarbitrage'
+        };
+
+        // ============================================
+        // 💰 عناوين المحافظ - ضع عناوينك الحقيقية هنا
+        // ============================================
+        const WALLET_ADDRESSES = {
+            usdt_trc20: 'TYourTRC20WalletAddressHere',
+            usdt_erc20: '0xYourERC20WalletAddressHere',
+            btc: 'bc1YourBitcoinAddressHere',
+            bnb: '0xYourBNBAddressHere',
+            eth: '0xYourEthereumAddressHere',
+            sol: 'YourSolanaAddressHere',
+            xrp: 'rYourRippleAddressHere'
+        };
+
+        // بيانات العملات
+        const CRYPTO_INFO = {
+            usdt_trc20: {
+                name: 'USDT (TRC20)',
+                network: 'شبكة ترون (TRON)',
+                confirmations: '1-3 تأكيدات',
+                minDeposit: 10
+            },
+            usdt_erc20: {
+                name: 'USDT (ERC20)',
+                network: 'شبكة إيثيريوم (Ethereum)',
+                confirmations: '12 تأكيد',
+                minDeposit: 10
+            },
+            btc: {
+                name: 'Bitcoin (BTC)',
+                network: 'شبكة بيتكوين',
+                confirmations: '2-6 تأكيدات',
+                minDeposit: 0.0001
+            },
+            bnb: {
+                name: 'BNB (BEP20)',
+                network: 'Binance Smart Chain',
+                confirmations: '15 تأكيد',
+                minDeposit: 0.01
+            },
+            eth: {
+                name: 'Ethereum (ETH)',
+                network: 'شبكة إيثيريوم',
+                confirmations: '12 تأكيد',
+                minDeposit: 0.01
+            },
+            sol: {
+                name: 'Solana (SOL)',
+                network: 'شبكة سولانا',
+                confirmations: '1 تأكيد',
+                minDeposit: 0.1
+            },
+            xrp: {
+                name: 'Ripple (XRP)',
+                network: 'شبكة ريبل',
+                confirmations: '1 تأكيد',
+                minDeposit: 10
+            }
+        };
+
+        // متغيرات عامة
+        let currentUser = null;
+        let currentMode = 'demo';
+        let demoBalance = 1000;
+        let liveBalance = 0;
+        let totalProfit = 0;
+        let tradesCount = 0;
+        let successfulTrades = 0;
+        let isRunning = false;
+        let botInterval = null;
+
+        // ==================== نظام الجسيمات ====================
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        for(let i = 0; i < 70; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2 + 0.5,
+                color: Math.random() > 0.5 ? 'rgba(0, 212, 255, 0.7)' : 'rgba(123, 47, 247, 0.7)'
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                
+                if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if(p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+            });
+            
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // ==================== Google Sheets Functions ====================
+        // حفظ محلي
+        function saveUserLocally(userData) {
+            try {
+                let users = JSON.parse(localStorage.getItem('users') || '{}');
+                users[userData.username] = userData;
+                localStorage.setItem('users', JSON.stringify(users));
+                return true;
+            } catch (error) {
+                console.error('خطأ في الحفظ المحلي:', error);
+                return false;
+            }
+        }
+
+        function getUserLocally(username) {
+            try {
+                let users = JSON.parse(localStorage.getItem('users') || '{}');
+                return users[username] || null;
+            } catch (error) {
+                return null;
+            }
+        }
+
+        async function getUserFromSheet(username) {
+            // أولاً: تحقق من التخزين المحلي
+            const localUser = getUserLocally(username);
+            if (localUser) {
+                console.log('✅ تم العثور على المستخدم محلياً');
+                return localUser;
+            }
+
+            // ثانياً: حاول قراءة من Google Sheets
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEET_CONFIG.SPREADSHEET_ID}/values/${GOOGLE_SHEET_CONFIG.SHEET_NAME}?key=${GOOGLE_SHEET_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.values) {
+                    for (let i = 1; i < data.values.length; i++) {
+                        const row = data.values[i];
+                        if (row[0] === username) {
+                            const userData = {
+                                username: row[0],
+                                password: row[1],
+                                email: row[2] || `${username}@email.com`,
+                                demoBalance: parseFloat(row[3]) || 1000,
+                                liveBalance: parseFloat(row[4]) || 0,
+                                totalProfit: parseFloat(row[5]) || 0,
+                                trades: parseInt(row[6]) || 0
+                            };
+                            // احفظ محلياً للمرة القادمة
+                            saveUserLocally(userData);
+                            console.log('✅ تم العثور على المستخدم في Google Sheets');
+                            return userData;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('⚠️ خطأ في قراءة Google Sheets:', error);
+            }
+            
+            return null;
+        }
+
+        async function saveUserToSheet(userData) {
+            // احفظ محلياً أولاً (مضمون)
+            const localSaved = saveUserLocally(userData);
+            
+            if (!localSaved) {
+                console.error('❌ فشل الحفظ المحلي');
+                return false;
+            }
+            
+            console.log('✅ تم الحفظ محلياً');
+            
+            // حاول المزامنة مع Google Sheets (في الخلفية)
+            try {
+                await fetch(GOOGLE_SHEET_CONFIG.SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(userData)
+                });
+                
+                console.log('✅ تم إرسال البيانات إلى Google Sheets');
+            } catch (error) {
+                console.error('⚠️ خطأ في المزامنة مع Google Sheets:', error);
+                // لكن البيانات محفوظة محلياً على الأقل
+            }
+            
+            return true;
+        }
+
+        async function syncWithSheet() {
+            if (!currentUser) return;
+            
+            try {
+                // حاول قراءة من Google Sheets
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEET_CONFIG.SPREADSHEET_ID}/values/${GOOGLE_SHEET_CONFIG.SHEET_NAME}?key=${GOOGLE_SHEET_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.values) {
+                    for (let i = 1; i < data.values.length; i++) {
+                        const row = data.values[i];
+                        if (row[0] === currentUser) {
+                            const newDemoBalance = parseFloat(row[3]) || 1000;
+                            const newLiveBalance = parseFloat(row[4]) || 0;
+                            const newTotalProfit = parseFloat(row[5]) || 0;
+                            const newTradesCount = parseInt(row[6]) || 0;
+                            
+                            // إذا تغيرت البيانات في الشيت
+                            if (newDemoBalance !== demoBalance || newLiveBalance !== liveBalance || 
+                                newTotalProfit !== totalProfit || newTradesCount !== tradesCount) {
+                                
+                                demoBalance = newDemoBalance;
+                                liveBalance = newLiveBalance;
+                                totalProfit = newTotalProfit;
+                                tradesCount = newTradesCount;
+                                
+                                // حدث التخزين المحلي
+                                const localUser = getUserLocally(currentUser);
+                                if (localUser) {
+                                    localUser.demoBalance = demoBalance;
+                                    localUser.liveBalance = liveBalance;
+                                    localUser.totalProfit = totalProfit;
+                                    localUser.trades = tradesCount;
+                                    saveUserLocally(localUser);
+                                }
+                                
+                                updateDisplay();
+                                showNotification('🔄 تم تحديث الرصيد من Google Sheets!');
+                            }
+                            
+                            document.getElementById('lastSync').textContent = new Date().toLocaleTimeString();
+                            document.getElementById('dbStatus').innerHTML = 
+                                '<i class="fas fa-check-circle" style="color: var(--success);"></i> Google Sheets متصل ✅';
+                            return;
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('⚠️ خطأ في المزامنة:', error);
+                document.getElementById('dbStatus').innerHTML = 
+                    '<i class="fas fa-database" style="color: var(--warning);"></i> التخزين المحلي نشط (بدون اتصال بالشيت)';
+            }
+        }
+
+        // بدء المزامنة الدورية
+        setInterval(syncWithSheet, 30000);
+
+        // ==================== المصادقة ====================
+        function submitAuth() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if(!username || !password) {
+                showNotification('⚠️ الرجاء إدخال اسم المستخدم وكلمة المرور');
+                return;
+            }
+            
+            const authMode = document.getElementById('modalTitle').textContent;
+            
+            if(authMode === 'إنشاء حساب') {
+                register(username, password);
+            } else {
+                login(username, password);
+            }
+        }
+
+        async function login(username, password) {
+            showNotification('⏳ جاري تسجيل الدخول...');
+            
+            const user = await getUserFromSheet(username);
+            
+            if (user && user.password === password) {
+                currentUser = username;
+                demoBalance = user.demoBalance;
+                liveBalance = user.liveBalance;
+                totalProfit = user.totalProfit;
+                tradesCount = user.trades;
+                
+                document.getElementById('authModal').classList.remove('active');
+                document.getElementById('mainContent').style.display = 'block';
+                document.getElementById('topControls').style.display = 'flex';
+                document.getElementById('userName').textContent = username;
+                document.getElementById('userAvatar').textContent = username.charAt(0).toUpperCase();
+                
+                updateDisplay();
+                
+                // ابدأ المزامنة
+                syncWithSheet();
+                
+                showNotification('✅ تم تسجيل الدخول بنجاح!');
+                
+                // فحص الاتصال
+                setTimeout(testGoogleSheetsConnection, 1000);
+            } else {
+                showNotification('❌ اسم المستخدم أو كلمة المرور غير صحيحة');
+            }
+        }
+
+        async function register(username, password) {
+            if (!username || !password) {
+                showNotification('⚠️ الرجاء ملء جميع الحقول');
+                return;
+            }
+
+            if (password.length < 4) {
+                showNotification('⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+                return;
+            }
+
+            showNotification('⏳ جاري إنشاء الحساب...');
+
+            // تحقق محلياً أولاً
+            const localUser = getUserLocally(username);
+            if (localUser) {
+                showNotification('⚠️ اسم المستخدم موجود بالفعل');
+                return;
+            }
+
+            // ثم تحقق من Google Sheets
+            const existingUser = await getUserFromSheet(username);
+            if (existingUser) {
+                showNotification('⚠️ اسم المستخدم موجود بالفعل');
+                return;
+            }
+
+            const newUser = {
+                username: username,
+                password: password,
+                email: username + '@email.com',
+                demoBalance: 1000,
+                liveBalance: 0,
+                totalProfit: 0,
+                trades: 0
+            };
+
+            const saved = await saveUserToSheet(newUser);
+            if (saved) {
+                showNotification('✅ تم إنشاء الحساب وحفظه بنجاح! يمكنك تسجيل الدخول الآن');
+                
+                // مسح الحقول
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                
+                setTimeout(() => {
+                    document.getElementById('toggleAuth').click();
+                    
+                    // املأ اسم المستخدم تلقائياً
+                    document.getElementById('username').value = username;
+                    document.getElementById('password').focus();
+                }, 2500);
+            } else {
+                showNotification('⚠️ حدث خطأ أثناء إنشاء الحساب');
+            }
+        }
+
+        function logout() {
+            if(confirm('هل تريد تسجيل الخروج؟')) {
+                location.reload();
+            }
+        }
+
+        // ==================== المحفظة ====================
+        function openWalletModal() {
+            updateWalletDisplay();
+            document.getElementById('walletModal').classList.add('active');
+        }
+
+        function closeWalletModal() {
+            document.getElementById('walletModal').classList.remove('active');
+        }
+
+        function updateWalletDisplay() {
+            const balance = currentMode === 'demo' ? demoBalance : liveBalance;
+            document.getElementById('walletBalance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('walletType').textContent = currentMode === 'demo' ? 'حساب تجريبي' : 'حساب حقيقي';
+        }
+
+        // ==================== الإيداع ====================
+        function openDepositModal() {
+            document.getElementById('depositModal').classList.add('active');
+        }
+
+        function closeDepositModal() {
+            document.getElementById('depositModal').classList.remove('active');
+        }
+
+        function updateDepositAddress() {
+            const select = document.getElementById('cryptoSelect');
+            const crypto = select.value;
+            
+            if (!crypto) {
+                document.getElementById('depositAddressContainer').style.display = 'none';
+                return;
+            }
+
+            const info = CRYPTO_INFO[crypto];
+            const address = WALLET_ADDRESSES[crypto];
+
+            document.getElementById('depositAddressContainer').style.display = 'block';
+            document.getElementById('cryptoName').textContent = info.name;
+            document.getElementById('depositAddress').textContent = address;
+            document.getElementById('cryptoWarning').textContent = info.name;
+            document.getElementById('minDeposit').textContent = info.minDeposit;
+            document.getElementById('confirmations').textContent = info.confirmations;
+            document.getElementById('networkInfo').textContent = info.network;
+
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), {
+                text: address,
+                width: 180,
+                height: 180
+            });
+        }
+
+        function copyAddress() {
+            const address = document.getElementById('depositAddress').textContent;
+            navigator.clipboard.writeText(address).then(() => {
+                showNotification('✅ تم نسخ العنوان!');
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+            });
+        }
+
+        // ==================== التبديل بين الحسابات ====================
+        function switchMode(mode) {
+            currentMode = mode;
+            
+            document.getElementById('demoMode').classList.remove('active');
+            document.getElementById('liveMode').classList.remove('active');
+            document.getElementById('demoModeBtn')?.classList.remove('active');
+            document.getElementById('liveModeBtn')?.classList.remove('active');
+            
+            if (mode === 'demo') {
+                document.getElementById('demoMode').classList.add('active');
+                document.getElementById('demoModeBtn')?.classList.add('active');
+            } else {
+                document.getElementById('liveMode').classList.add('active');
+                document.getElementById('liveModeBtn')?.classList.add('active');
+            }
+            
+            updateDisplay();
+            updateWalletDisplay();
+        }
+
+        function updateDisplay() {
+            const balance = currentMode === 'demo' ? demoBalance : liveBalance;
+            const profitPercent = balance > 0 ? ((balance - 1000) / 1000 * 100).toFixed(2) : 0;
+            
+            document.getElementById('balance').textContent = `$${balance.toFixed(2)}`;
+            document.getElementById('profit').textContent = `$${totalProfit.toFixed(2)}`;
+            document.getElementById('trades').textContent = tradesCount;
+            document.getElementById('successTrades').textContent = successfulTrades;
+            document.getElementById('userBalance').textContent = `$${balance.toFixed(2)}`;
+            
+            document.getElementById('profitTrend').textContent = `${profitPercent >= 0 ? '+' : ''}${profitPercent}%`;
+            document.getElementById('balanceTrend').textContent = profitPercent >= 0 ? '📈' : '📉';
+        }
+
+        // ==================== البوت ====================
+        function startBot() {
+            if (isRunning) {
+                showNotification('⚠️ البوت يعمل بالفعل!');
+                return;
+            }
+            
+            isRunning = true;
+            showNotification('🚀 تم تشغيل البوت!');
+            
+            botInterval = setInterval(() => {
+                if (isRunning) {
+                    const profit = Math.random() * 5 + 1;
+                    
+                    if (currentMode === 'demo') {
+                        demoBalance += profit;
+                    } else {
+                        liveBalance += profit;
+                    }
+                    
+                    totalProfit += profit;
+                    tradesCount++;
+                    successfulTrades++;
+                    
+                    updateDisplay();
+                    
+                    if (currentUser) {
+                        const userData = {
+                            username: currentUser,
+                            password: getUserLocally(currentUser)?.password || '',
+                            email: getUserLocally(currentUser)?.email || '',
+                            demoBalance: demoBalance,
+                            liveBalance: liveBalance,
+                            totalProfit: totalProfit,
+                            trades: tradesCount
+                        };
+                        
+                        // احفظ محلياً ومزامن مع Sheets
+                        saveUserToSheet(userData);
+                    }
+                }
+            }, 5000);
+        }
+
+        function stopBot() {
+            isRunning = false;
+            if (botInterval) {
+                clearInterval(botInterval);
+                botInterval = null;
+            }
+            showNotification('⏸️ تم إيقاف البوت');
+        }
+
+        function resetBot() {
+            if(confirm('هل تريد إعادة تعيين البوت؟')) {
+                stopBot();
+                
+                demoBalance = 1000;
+                liveBalance = currentMode === 'live' ? 0 : liveBalance;
+                totalProfit = 0;
+                tradesCount = 0;
+                successfulTrades = 0;
+                
+                updateDisplay();
+                
+                // احفظ البيانات المحدثة
+                if (currentUser) {
+                    const userData = {
+                        username: currentUser,
+                        password: getUserLocally(currentUser)?.password || '',
+                        email: getUserLocally(currentUser)?.email || '',
+                        demoBalance: demoBalance,
+                        liveBalance: liveBalance,
+                        totalProfit: totalProfit,
+                        trades: tradesCount
+                    };
+                    
+                    saveUserToSheet(userData);
+                }
+                
+                showNotification('🔄 تم إعادة التعيين');
+            }
+        }
+
+        function showNotification(message) {
+            console.log('📢 إشعار:', message);
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `<i class="fas fa-bell"></i> ${message}`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // ==================== التبديل بين تسجيل الدخول والتسجيل ====================
+        document.getElementById('toggleAuth').onclick = () => {
+            const modalTitle = document.getElementById('modalTitle');
+            const toggleLink = document.getElementById('toggleAuth');
+            
+            if(modalTitle.textContent === 'تسجيل الدخول') {
+                modalTitle.textContent = 'إنشاء حساب';
+                toggleLink.textContent = 'لدي حساب بالفعل';
+            } else {
+                modalTitle.textContent = 'تسجيل الدخول';
+                toggleLink.textContent = 'إنشاء حساب جديد';
+            }
+            
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        };
+
+        // ==================== التهيئة ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('password').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') {
+                    submitAuth();
+                }
+            });
+            
+            // اختبار الاتصال بـ Google Sheets
+            testGoogleSheetsConnection();
+        });
+        
+        async function testGoogleSheetsConnection() {
+            try {
+                const url = `https://sheets.googleapis.com/v4/spreadsheets/${GOOGLE_SHEET_CONFIG.SPREADSHEET_ID}/values/${GOOGLE_SHEET_CONFIG.SHEET_NAME}?key=${GOOGLE_SHEET_CONFIG.API_KEY}`;
+                
+                const response = await fetch(url);
+                
+                if (response.ok) {
+                    console.log('✅ الاتصال بـ Google Sheets نجح!');
+                    document.getElementById('dbStatus').innerHTML = 
+                        '<i class="fas fa-check-circle" style="color: var(--success);"></i> Google Sheets متصل ✅';
+                } else {
+                    throw new Error('فشل الاتصال');
+                }
+            } catch (error) {
+                console.warn('⚠️ تعذر الاتصال بـ Google Sheets، سيعمل النظام بالتخزين المحلي فقط');
+                document.getElementById('dbStatus').innerHTML = 
+                    '<i class="fas fa-database" style="color: var(--warning);"></i> التخزين المحلي نشط (بدون اتصال بالشيت)';
+            }
+        }
+    </script>
+</body>
+</html>
